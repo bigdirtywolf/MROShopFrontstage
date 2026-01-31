@@ -8,15 +8,13 @@ const createRequest = (baseUrl) => {
   return request
 }
 
-const testAPI = createRequest('/frontend')
+const frontendAPI = createRequest('/frontend')
 
 const api = {
-  test: {
-    test: () => testAPI.get('/hello'),
-    testdbGet: () => testAPI.get('/hello/get'),
-    testDbAdd: () => testAPI.post('/hello/add'),
-    testdbUpdate: () => testAPI.put('/hello/update'),
-    testdbDelete: () => testAPI.delete('/hello/delete'),
+  auth: {
+    login: (params) => frontendAPI.get('/auth/login', {params}),
+    update: (data) => frontendAPI.put('/auth', data),
+    me: () => frontendAPI.get('/auth/me', {params: {id: JSON.parse(localStorage.getItem('user'))?.id}}),
   },
 
   get: (url, config) => request.get(url, config),

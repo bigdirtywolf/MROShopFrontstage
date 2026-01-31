@@ -2,23 +2,61 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   {
-    path: '/',
-    name: 'Home',
-    redirect: '/TestPage',
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue'),
+    meta: {
+      title: '登录',
+    },
   },
   {
-    path: '/TestPage',
-    name: 'TestPage',
-    component: () => import('@/views/TestPage.vue'),
-    meta: {
-      title: '测试',
-    },
+    path: '/',
+    name: 'Layout',
+    component: () => import('@/components/Layout.vue'),
+    redirect: '/dashboard',
+    children: [{
+      path: '/testpage',
+      name: 'TestPage',
+      component: () => import('@/views/TestPage.vue'),
+      meta: {
+        title: '测试',
+      },
+    }, {
+      path: '/dashboard',
+      name: 'Dashboard',
+      component: () => import('@/views/Dashboard.vue'),
+      meta: {
+        title: '仪表盘'
+      }
+    }, {
+      path: '/me',
+      name: 'Me',
+      component: () => import('@/views/Me.vue'),
+      meta: {
+        title: '账号管理'
+      }
+    },]
   },
 ]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+})
+
+router.beforeEach((to, from, next) => {
+
+  const isAuthenticated = JSON.parse(localStorage.getItem('user'))?.user_type === 'user'
+  const requiresAuth = to.path !== '/login' && to.path !== '/'
+
+  if(!isAuthenticated && requiresAuth) {
+    next('/login')
+  } else {
+    if (to.meta.title) {
+      document.title = to.meta.title + '-MRO商城'
+    }
+    next()
+  }
 })
 
 export default router
