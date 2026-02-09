@@ -85,6 +85,7 @@
         height: 50px;
         text-align: center;
         line-height: 50px;
+        cursor: pointer;
     }
 
     .active {
@@ -97,7 +98,8 @@
         text-align: center;
         margin: 0 auto;
         margin-top: auto;
-        margin-bottom: 20px
+        margin-bottom: 20px;
+        cursor: pointer;
     }
 
     .view {
