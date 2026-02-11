@@ -17,6 +17,11 @@ const api = {
     me: () => frontendAPI.get('/auth/me', {params: {id: JSON.parse(localStorage.getItem('user'))?.id}}),
   },
 
+  product: {
+    getCategoryList: () => frontendAPI.get('/product/category'),
+    getProducts: (params) => frontendAPI.get('/product', {params}),
+  },
+
   get: (url, config) => request.get(url, config),
   post: (url, data, config) => request.post(url, data, config),
   put: (url, data, config) => request.put(url, data, config),

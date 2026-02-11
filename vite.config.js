@@ -18,6 +18,10 @@ export default defineConfig({
         target: 'http://192.168.0.117:3000',
         changeOrigin: true,
       },
+      '/common': {
+        target: 'http://192.168.0.117:3000',
+        changeOrigin: true,
+      },
     },
   },
 })

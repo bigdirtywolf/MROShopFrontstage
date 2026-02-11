@@ -29,6 +29,13 @@ const routes = [
         title: '仪表盘'
       }
     }, {
+      path: '/product',
+      name: 'Product',
+      component: () => import('@/views/Product.vue'),
+      meta: {
+        title: '商城'
+      }
+    }, {
       path: '/me',
       name: 'Me',
       component: () => import('@/views/Me.vue'),
