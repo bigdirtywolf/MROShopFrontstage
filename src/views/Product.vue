@@ -7,11 +7,20 @@
                 :props="cascaderProps"
                 placeholder="分类"
                 clearable
+                filterable
                 style="width: 90px"
+                @change="getProducts"
             />
             <div class="cut-line"></div>
-            <input type="text" class="search-input" v-model="params.search">
-            <div class="search-button">搜索</div>
+            <el-input
+                type="text"
+                class="search-input"
+                v-model="params.search"
+                clearable
+                :border="false"
+                @change="getProducts"
+            ></el-input>
+            <div class="search-button" @click="getProducts">搜索</div>
         </div>
 
         <div class="products-list">
@@ -22,6 +31,18 @@
                 <div class="product-name">{{ item.name }}</div>
                 <div class="product-brand">{{ item.brandName }}</div>
             </div>
+        </div>
+
+        <div class="pagination">
+            <el-pagination
+                size="small"
+                v-model:page-size="params.size"
+                :page-sizes="[30, 60, 90, 120]"
+                layout="total, sizes, prev, pager, next, jumper"
+                :total="params.total"
+                @size-change="handleProductSizeChange"
+                @current-change="handleProductCurrentChange"
+            />
         </div>
     </div>
 </template>
@@ -68,12 +89,25 @@ const getCategoryList = async() => {
 const getProducts = async() => {
     try {
         const response = await api.product.getProducts(params.value)
+        // console.log(params.value)
         // console.log(response)
         productsList.value = response.data.data
+        params.value.total = response.data.pagination.total
     } catch(error) {
         ElMessage.error('获取商品失败')
         console.log(error)
     }
+}
+
+const handleProductSizeChange = (newSize) => {
+    params.value.size = newSize
+    params.value.page = 1
+    getProducts()
+}
+
+const handleProductCurrentChange = (newPage) => {
+    params.value.page = newPage
+    getProducts()
 }
 
 onMounted (() => {
@@ -117,6 +151,12 @@ onMounted (() => {
     color: #333;
 }
 
+.search-input.search-input :deep(.el-input__wrapper) {
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+}
+
 .search-button {
     height: 36px;
     width: 72px;
@@ -136,8 +176,8 @@ onMounted (() => {
 }
 
 .products-list {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
     align-items: center;
     flex-wrap: wrap;
     margin-top: 20px;
@@ -151,9 +191,9 @@ onMounted (() => {
     border: 1px solid transparent;
     border-radius: 12px;
     height: 250px;
-    width: 15%;
     padding: 5px;
     background: #efefefef;
+    margin: auto;
 }
 
 .product-image-container {
@@ -181,6 +221,14 @@ onMounted (() => {
     color: #ff5000;
     font-size: 12px;
     font-weight: bold;
+}
+
+.pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 10px;
 }
 
 </style>
