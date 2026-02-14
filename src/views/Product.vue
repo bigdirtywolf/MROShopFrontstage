@@ -24,7 +24,7 @@
         </div>
 
         <div class="products-list">
-            <div class="product-container" v-for="item in productsList">
+            <div class="product-container" v-for="item in productsList" @click="$router.push(`/product-details?productId=${item.id}`)">
                 <div class="product-image-container">
                     <img :src="getImageUrl(item.main_image)" alt="" class="product-image">
                 </div>
@@ -194,6 +194,7 @@ onMounted (() => {
     padding: 5px;
     background: #efefefef;
     margin: auto;
+    cursor: pointer;
 }
 
 .product-image-container {

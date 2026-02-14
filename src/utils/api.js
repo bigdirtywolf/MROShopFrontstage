@@ -20,6 +20,7 @@ const api = {
   product: {
     getCategoryList: () => frontendAPI.get('/product/category'),
     getProducts: (params) => frontendAPI.get('/product', {params}),
+    getProductDetails: (id) => frontendAPI.get(`/product/${id}`),
   },
 
   get: (url, config) => request.get(url, config),

@@ -44,6 +44,14 @@ const routes = [
       }
     },]
   },
+  {
+    path: '/product-details',
+    name: 'ProductDetails',
+    component: () => import('@/views/ProductDetails.vue'),
+    meta: {
+      title: '商品详情',
+    }
+  },
 ]
 
 const router = createRouter({
