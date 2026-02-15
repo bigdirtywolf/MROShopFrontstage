@@ -86,7 +86,7 @@
 
             <div class="quality-container">
                 <div class="right-title">数量</div>
-                <el-input-number v-model="quality" :min="product.min_order_quantity || 1"></el-input-number>
+                <el-input-number v-model="quality" :min="product.min_order_quantity || 1" :max="productSpec.combinations[selectedCombinationId]?.stock || 1"></el-input-number>
             </div>
             
             <div class="buttons">
@@ -473,6 +473,7 @@ onBeforeRouteUpdate((to, from) => {
     border-radius: 8px;
     text-align: center;
     background: #ff5000;
+    cursor: pointer;
 }
 
 .total {
