@@ -45,7 +45,7 @@ const routes = [
     },]
   },
   {
-    path: '/product-details',
+    path: '/product-details/:id',
     name: 'ProductDetails',
     component: () => import('@/views/ProductDetails.vue'),
     meta: {

@@ -8,15 +8,16 @@
                 :autoplay="false"
                 :pagination="{ clickable: true }"
                 :navigation="true"
-                :loop="false"
+                :loop="true"
+                :auto-height="false"
                 @swiper="onSwiperInit"
                 class="product-swiper"
             >
-                <swiper-slide class="carousel-item-image">
+                <swiper-slide class="swiper-item-image">
                     <img :src="getImageUrl(product.main_image)" alt="" class="product-image">
                 </swiper-slide>
                 
-                <swiper-slide class="carousel-item-details">
+                <swiper-slide class="swiper-item-details">
                     <div class="detail-item">
                         <div class="detail-name">品牌</div>
                         <div class="detail-text">{{ product.brandName }}</div>
@@ -39,18 +40,68 @@
             <div class="left-bottom-bar">
                 <div class="bottom-bar-item" :class="{'active': bottomIndex === index}" v-for="(item, index) in bottomBarItems" :key="index" @click="bottomIndex = index">{{ item }}</div>
             </div>
+
+            <div class="more-products">
+                <div v-for="item in (bottomIndex === 0 ? sameCategoryProduct : sameCreaterProduct)" :key="item.id" class="more-product" @click="$router.push(`/product-details/${item.id}`)">
+                    <div class="product-image-container">
+                        <img :src="getImageUrl(item.main_image)" alt="" class="more-product-image">
+                    </div>
+                    <div class="more-product-name">{{ item.name }}</div>
+                    <div class="more-brand-name">{{ item.brandName }}</div>
+                </div>
+            </div>
         </div>
 
         <div class="continer-right">
+            <div class="right-top">
+                <div class="right-top-name">{{ product.name }}</div>
+                <div class="return-button" @click="$router.push('/product')">返回</div>
+            </div>
+            <div class="total">
+                <div class="total-text">总计</div>
+                <div class="total-number">{{ currentPrice * quality }}</div>
+            </div>
+            <div class="cutline"></div>
+
+            <div class="spec-container">
+                <div class="spec-item" v-for="item in productSpec.specifications || []" :key="item.id">
+                    <div class="spec-tag">{{ item.name }}</div>
+                    <div class="spec-values">
+                        <div class="spec-value-tag" 
+                            :class="{
+                                'active': selectedSpec.includes(value.id),
+                                'disabled': !isSpecValueAvailable(item.id, value.id)
+                            }" 
+                            v-for="value in item.values || []" 
+                            :key="value.id" 
+                            @click="selectSpecValue(item.id, value.id)"
+                        >
+                            {{ value.name }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cutline"></div>
+
+            <div class="quality-container">
+                <div class="right-title">数量</div>
+                <el-input-number v-model="quality" :min="product.min_order_quantity || 1"></el-input-number>
+            </div>
+            
+            <div class="buttons">
+                <div class="button-left"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
+                <div class="button-right">立即购买</div>
+            </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router';
+import { useRoute, onBeforeRouteUpdate } from 'vue-router';
 import api from '../utils/api';
 import { ElMessage } from 'element-plus';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import { getImageUrl } from '../utils/image';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/css';
@@ -59,7 +110,7 @@ import 'swiper/css/navigation';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 
 const route = useRoute()
-const productId = route.query.productId
+const productId = ref(route.params.id)
 
 const product = ref({})
 
@@ -69,15 +120,46 @@ const modules = [Autoplay, Pagination, Navigation]
 const bottomBarItems = ['同类推荐', '本店推荐']
 const bottomIndex = ref(0)
 
+const sameCategoryProduct = ref([])
+const sameCreaterProduct = ref([])
+
+const productSpec = ref({
+    combinations: [],
+    specifications: []
+})
+const selectedSpec = ref([])
+const selectedCombinationId = ref(0)
+
+const quality = ref(0)
+
 const onSwiperInit = (swiper) => {
     swiperInstance.value = swiper
 }
 
+const currentPrice = computed(() => {
+    if (!productSpec.value?.combinations?.length) return '0.00'
+    const index = selectedCombinationId.value || 0
+    return productSpec.value.combinations[index]?.price || '0.00'
+})
+
 const getProductDetails = async() => {
     try {
-        const response = await api.product.getProductDetails(productId)
+        const response = await api.product.getProductDetails(productId.value)
         if(response.data.success) {
-            product.value = response.data.data
+            product.value = response.data.data.product
+            productSpec.value = response.data.data.spec
+            for(const item of productSpec.value.combinations) {
+                item.spec_combination = item.spec_combination.replace('[','').replace(']','').split(',').map(item => Number(item))
+            }
+            if (productSpec.value.combinations.length > 0) {
+                selectedCombinationId.value = 0
+                selectedSpec.value = [...productSpec.value.combinations[0].spec_combination]
+            }
+
+            quality.value = product.value.min_order_quantity
+
+            getProductByCategory()
+            getProductByCreater()
         } else {
             ElMessage.error(response.data.message || '获取商品详情失败')
         }
@@ -98,8 +180,113 @@ const getHazardousText = (level) => {
     return hazardousText[level] || level
 }
 
+const getProductByCategory = async() => {
+    try {
+        const response = await api.product.getProducts({
+            page: 1,
+            size: 6,
+            category: product.value.category_id,
+            except: product.value.id,
+        })
+        if(response.data.success) {
+            sameCategoryProduct.value = response.data.data
+        } else {
+            ElMessage.error(response.data.message || '获取同类商品失败')
+        }
+    } catch(error) {
+        ElMessage.error('获取同类商品失败')
+        console.log(error)
+    }
+}
+
+const getProductByCreater = async() => {
+    try {
+        const response = await api.product.getProducts({
+            page: 1,
+            size: 6,
+            creater: product.value.creater_id,
+            except: product.value.id,
+        })
+        if(response.data.success) {
+            sameCreaterProduct.value = response.data.data
+        } else {
+            ElMessage.error(response.data.message || '获取本店商品失败')
+        }
+    } catch(error) {
+        ElMessage.error('获取本店商品失败')
+        console.log(error)
+    }
+}
+
+const isArraySame = (a, b) => {
+    if (!a || !b) return false
+    if (a.length !== b.length) return false
+    const sortedA = [...a].sort()
+    const sortedB = [...b].sort()
+    return sortedA.every((val, index) => val === sortedB[index])
+}
+
+const isSpecValueAvailable = (specId, valueId) => {
+    if (!productSpec.value?.combinations?.length) return false
+
+    if (selectedSpec.value.length === 0) {
+        const availableCombos = productSpec.value.combinations.filter(combo => 
+            combo.spec_combination.includes(valueId) && combo.stock > 0
+        )
+        return availableCombos.length > 0
+    }
+    const currentSpec = productSpec.value.specifications.find(s => s.id === specId)
+    if (!currentSpec) return false
+    
+    const currentSpecValueIds = currentSpec.values.map(v => v.id)
+    const tempSelected = [
+        ...selectedSpec.value.filter(id => !currentSpecValueIds.includes(id)),
+        valueId
+    ]
+    return productSpec.value.combinations.some(combo => 
+        isArraySame(combo.spec_combination, tempSelected) && combo.stock > 0
+    )
+}
+
+const findCombination = (tempSelectedSpec) => {
+    const index = productSpec.value.combinations.findIndex(item => 
+        isArraySame(item.spec_combination, tempSelectedSpec)
+    )
+    if (index >= 0) {
+        selectedCombinationId.value = index
+    }
+    return index >= 0
+}
+
+const selectSpecValue = (specId, specValueId) => {
+    if (!isSpecValueAvailable(specId, specValueId)) {
+        ElMessage.warning('该规格组合暂无库存')
+        return
+    }
+    const currentSpec = productSpec.value.specifications.find(s => s.id === specId)
+    if (!currentSpec) return
+    
+    const currentSpecValueIds = currentSpec.values.map(v => v.id)
+    const tempSelectedSpec = [
+        ...selectedSpec.value.filter(id => !currentSpecValueIds.includes(id)),
+        specValueId
+    ]
+
+    if (findCombination(tempSelectedSpec)) {
+        selectedSpec.value = tempSelectedSpec
+    }
+}
+
 onMounted(() => {
     getProductDetails()
+})
+
+onBeforeRouteUpdate((to, from) => {
+    const newId = to.params.id
+    if (newId) {
+        productId.value = newId
+        getProductDetails()
+    }
 })
 </script>
 
@@ -119,18 +306,24 @@ onMounted(() => {
 }
 
 .continer-left {
-    width: 55%; 
-    border-right: 2px solid black;
+    width: 55%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.continer-left::-webkit-scrollbar,
+.continer-right::-webkit-scrollbar {
+    display: none;
 }
 
 .product-swiper {
     width: 100%;
-    height: 400px;
+    min-height: 400px;
     border-radius: 8px;
     background-color: transparent;
 }
 
-.carousel-item-image {
+.swiper-item-image {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -145,7 +338,7 @@ onMounted(() => {
     object-fit: contain;
 }
 
-.carousel-item-details {
+.swiper-item-details {
     display: flex;
     flex-direction: column;
     background-color: rgba(0, 0, 0, .03);
@@ -211,8 +404,199 @@ onMounted(() => {
     border-bottom: 2px solid #ff5000;
 }
 
+.more-products {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.more-product {
+    display: flex;
+    flex-direction: column;
+    height: 250px;
+    margin: auto;
+}
+
+.product-image-container {
+    width: 100%;
+    height: 60%;
+    margin: auto;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.more-product-image {
+    width: 100%;
+    height: auto;
+    object-fit:cover;
+    margin: auto;
+    border-radius: 10px;
+}
+
+.more-product-name {
+    color: rgba(9, 9, 10, .92);
+    font-family: PingFangSC-Medium;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.more-brand-name {
+    font-size: 14px;
+    margin-top: 8px;
+    color: #50607a;;
+    font-family: AlibabaSans102v1TaoBao-Bold;
+}
+
 .continer-right {
     width: 45%;
-    border-left: 2px solid black;
+}
+
+.right-top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.right-top-name {
+    color: rgba(9, 9, 10, .92);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.return-button {
+    width: 50px;
+    height: 25px;
+    font-size: 12px;
+    line-height: 25px;
+    border-radius: 8px;
+    text-align: center;
+    background: #ff5000;
+}
+
+.total {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.total-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #FF5000;
+}
+
+.total-number {
+    font-size: 28px;
+    font-weight: 600;
+    color: #FF5000;
+}
+
+.cutline {
+    width: auto;
+    height: 0px;
+    border: 1px solid #ccc;
+    margin: 20px 0;
+}
+
+.spec-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.spec-tag {
+    color: rgba(9, 9, 10, .68);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.spec-values {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.spec-value-tag {
+    padding: 8px 16px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    font-size: 14px;
+    color: rgba(9, 9, 10, .92);
+    cursor: pointer;
+    transition: all 0.3s;
+    background-color: white;
+}
+
+.spec-value-tag:hover:not(.disabled):not(.active) {
+    border-color: #FF5000;
+    color: #FF5000;
+}
+
+.spec-value-tag.active {
+    border-color: #FF5000;
+    color: #FF5000;
+    background-color: rgba(255, 80, 0, 0.05);
+}
+
+.spec-value-tag.disabled {
+    background-color: #f5f5f5;
+    border-color: #ddd;
+    color: #999;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.quality-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.right-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(9, 9, 10, .48);
+}
+
+.buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 50%;
+    margin: 0 auto;
+    margin-top: auto;
+    height: 50px;
+}
+
+.button-left {
+    width: 20%;
+    height: 100%;
+    background: linear-gradient(90deg, rgb(255, 203, 0), rgb(255, 148, 2));
+    border-radius: 10px 0 0 10px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.button-right {
+    width: 80%;
+    height: 100%;
+    background: linear-gradient(90deg, rgb(255, 119, 0), rgb(255, 73, 0));
+    text-align: center;
+    line-height: 50px;
+    border-radius: 0 10px 10px 0;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
 }
 </style>
