@@ -23,6 +23,18 @@ const api = {
     getProductDetails: (id) => frontendAPI.get(`/product/${id}`),
   },
 
+  cart: {
+    getCart: (userId, params) => frontendAPI.get(`/cart/${userId}`, {params}),
+    addCart: (userId, data) => frontendAPI.post(`/cart/${userId}`, {
+      ...data,
+      action: 'add',
+    }),
+    updateCart: (userId, data) => frontendAPI.post(`/cart/${userId}`, {
+      ...data,
+      action: 'update',
+    }),
+  },
+
   get: (url, config) => request.get(url, config),
   post: (url, data, config) => request.post(url, data, config),
   put: (url, data, config) => request.put(url, data, config),

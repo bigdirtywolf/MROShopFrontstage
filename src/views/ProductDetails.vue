@@ -86,11 +86,11 @@
 
             <div class="quality-container">
                 <div class="right-title">数量</div>
-                <el-input-number v-model="quality" :min="product.min_order_quantity || 1" :max="productSpec.combinations[selectedCombinationId]?.stock || 1"></el-input-number>
+                <el-input-number v-model="quality" :min="product.min_order_quantity || 1" :max="productSpec.combinations?.find(item => item.id === selectedCombinationId)?.stock || 1"></el-input-number>
             </div>
             
             <div class="buttons">
-                <div class="button-left"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
+                <div class="button-left" @click="addCart"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
                 <div class="button-right">立即购买</div>
             </div>
         </div>
@@ -128,7 +128,7 @@ const productSpec = ref({
     specifications: []
 })
 const selectedSpec = ref([])
-const selectedCombinationId = ref(0)
+const selectedCombinationId = ref()
 
 const quality = ref(0)
 
@@ -138,7 +138,7 @@ const onSwiperInit = (swiper) => {
 
 const currentPrice = computed(() => {
     if (!productSpec.value?.combinations?.length) return '0.00'
-    const index = selectedCombinationId.value || 0
+    const index = productSpec.value.combinations.findIndex(item => item.id === selectedCombinationId.value) || 0
     return productSpec.value.combinations[index]?.price || '0.00'
 })
 
@@ -152,7 +152,7 @@ const getProductDetails = async() => {
                 item.spec_combination = item.spec_combination.replace('[','').replace(']','').split(',').map(item => Number(item))
             }
             if (productSpec.value.combinations.length > 0) {
-                selectedCombinationId.value = 0
+                selectedCombinationId.value = productSpec.value.combinations[0].id
                 selectedSpec.value = [...productSpec.value.combinations[0].spec_combination]
             }
 
@@ -253,7 +253,7 @@ const findCombination = (tempSelectedSpec) => {
         isArraySame(item.spec_combination, tempSelectedSpec)
     )
     if (index >= 0) {
-        selectedCombinationId.value = index
+        selectedCombinationId.value = productSpec.value.combinations[index].id
     }
     return index >= 0
 }
@@ -274,6 +274,25 @@ const selectSpecValue = (specId, specValueId) => {
 
     if (findCombination(tempSelectedSpec)) {
         selectedSpec.value = tempSelectedSpec
+    }
+}
+
+const addCart = async() => {
+    try {
+        const response = await api.cart.addCart(JSON.parse(localStorage.getItem('user')).id, {
+            productId: productId.value,
+            specCombination: selectedCombinationId.value,
+            quality: quality.value,
+        })
+
+        if(response.data.success) {
+            ElMessage.success('添加购物车成功')
+        } else {
+            ElMessage.error(response.data.message || '添加购物车失败')
+        }
+    } catch(error) {
+        ElMessage.error('添加购物车失败')
+        console.log(error)
     }
 }
 
@@ -303,10 +322,6 @@ onBeforeRouteUpdate((to, from) => {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-}
-
-.continer-left {
-    width: 55%;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -314,6 +329,10 @@ onBeforeRouteUpdate((to, from) => {
 .continer-left::-webkit-scrollbar,
 .continer-right::-webkit-scrollbar {
     display: none;
+}
+
+.continer-left {
+    width: 55%;
 }
 
 .product-swiper {

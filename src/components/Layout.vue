@@ -35,6 +35,9 @@
         name: '订单管理',
         path: '/order'
     }, {
+        name: '购物车',
+        path: '/cart'
+    },  {
         name: '账号管理',
         path: '/me'
     }, ]
@@ -70,6 +73,7 @@
         padding-top: 20px;
         text-align: center;
         font-weight: bold;
+        margin: 0 auto;
     }
 
     .routes-container {
