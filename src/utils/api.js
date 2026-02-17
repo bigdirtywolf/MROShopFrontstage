@@ -38,6 +38,10 @@ const api = {
     pay: (data) => frontendAPI.post('/cart/pay', data),
   },
 
+  order: {
+    getOrders: (params) => frontendAPI.get('/order', {params}),
+  },
+
   get: (url, config) => request.get(url, config),
   post: (url, data, config) => request.post(url, data, config),
   put: (url, data, config) => request.put(url, data, config),

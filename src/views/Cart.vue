@@ -7,10 +7,8 @@
                         <el-checkbox v-model="allSelected" @change="changeAllSelected">全选</el-checkbox>
                         <div class="delete-button" @click="deleteCart('multi')">删除</div>
                     </div>
-                    <div class="header-right">
-                        <input type="text" v-model="search" class="header-input" clearable @change="getCart">
-                        <el-icon color="black" @click="getCart"><Search /></el-icon>
-                    </div>
+                    
+                    <Search v-model="search" @search="getCart" @change="getCart" />
                 </div>
 
                 <div class="cutline"></div>
@@ -28,7 +26,7 @@
                                 <div>认证信息：{{ item.productDetail?.certification }}</div>
                             </div>
                             <div class="price">{{ item.specDetail?.price }}</div>
-                            <el-input-number v-model="item.quality" :min="item.productDetail?.min_order_quantity" :max="item.specDetail?.stock"></el-input-number>
+                            <el-input-number v-model="item.quality" :min="item.productDetail?.min_order_quantity || 1" :max="item.specDetail?.stock || 1"></el-input-number>
                             <div class="delete-button" style="margin-left: auto;" @click="deleteCart('single', item.id)">删除</div>
                         </div>
                     </div>
@@ -69,6 +67,7 @@ import { ElMessage } from 'element-plus';
 import { computed, onMounted, ref, watch } from 'vue';
 import api from '../utils/api';
 import { getImageUrl } from '../utils/image'
+import Search from '../components/Search.vue';
 
 const cart = ref([])
 
@@ -224,14 +223,10 @@ onMounted(() => {
     justify-content: space-between;
 }
 
-.header-left,
-.header-right {
+.header-left{
     display: flex;
     flex-direction: row;
     align-items: center;
-}
-
-.header-left {
     gap: 20px;
 }
 
@@ -248,19 +243,6 @@ onMounted(() => {
     width: 30px;
     text-align: center;
     cursor: pointer;
-}
-
-.header-right {
-    border-radius: 5px;
-    border: 1px solid #e5e8ec;
-    padding: 5px;
-    gap: 5px;
-}
-
-.header-input {
-    border: none;
-    background: none;
-    outline: none;
 }
 
 .cutline {
