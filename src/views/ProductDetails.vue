@@ -91,14 +91,14 @@
             
             <div class="buttons">
                 <div class="button-left" @click="addCart"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
-                <div class="button-right">立即购买</div>
+                <div class="button-right" @click="buy">立即购买</div>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { useRoute, onBeforeRouteUpdate } from 'vue-router';
+import { useRoute, onBeforeRouteUpdate, useRouter } from 'vue-router';
 import api from '../utils/api';
 import { ElMessage } from 'element-plus';
 import { onMounted, ref, computed } from 'vue';
@@ -110,6 +110,7 @@ import 'swiper/css/navigation';
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
 
 const route = useRoute()
+const router = useRouter()
 const productId = ref(route.params.id)
 
 const product = ref({})
@@ -292,6 +293,29 @@ const addCart = async() => {
         }
     } catch(error) {
         ElMessage.error('添加购物车失败')
+        console.log(error)
+    }
+}
+
+const buy = async() => {
+    try {
+        const response = await api.product.buy({
+            userId: JSON.parse(localStorage.getItem('user')).id,
+            productId: productId.value,
+            specCombination: selectedCombinationId.value,
+            quality: quality.value,
+            total: currentPrice.value * quality.value,
+        })
+
+        if(response.data.success) {
+            ElMessage.success('购买成功')
+        } else {
+            ElMessage.error(response.data.message || '购买失败')
+        }
+
+        router.push('/product')
+    } catch(error) {
+        ElMessage.error('购买失败')
         console.log(error)
     }
 }

@@ -140,10 +140,32 @@ const getCart =async() => {
     }
 }
 
-const pay = () => {
+const pay = async() => {
     if(!checkList.value.length) {
         ElMessage.warning('请选择要结算的商品')
         return
+    }
+
+    try {
+        const response = await api.cart.pay({
+            userId: JSON.parse(localStorage.getItem('user')).id,
+            cart: cart.value.filter(item => checkList.value.includes(item.id)),
+            total: total.value,
+        })
+
+        if(response.data.success) {
+            ElMessage.success('结算成功')
+        } else {
+            ElMessage.error(response.data.message || '结算失败')
+        }
+    } catch(error) {
+        ElMessage.error('结算失败')
+        console.log(error)
+    } finally {
+        getCart()
+        allSelected.value = false
+        checkList.value = []
+        search.value = ''
     }
 }
 

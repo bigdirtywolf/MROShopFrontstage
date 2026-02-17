@@ -6,6 +6,7 @@
             </div>
             <div class="buttons">
                 <el-button type="primary" size="small" @click="updateUser">更新</el-button>
+                <el-button type="primary" size="small" @click="showChargeDialog = true">充值</el-button>
                 <el-button type="danger" size="small" @click="logout">退出登录</el-button>
             </div>
         </div>
@@ -48,6 +49,13 @@
                 </div>
             </div>
         </div>
+
+        <el-dialog v-model="showChargeDialog" width="500" title="充值" @close=" charge = 0">
+            <div class="charge-dialog-container">
+                <el-input v-model="charge"></el-input>
+                <el-button type="primary" @click="submitCharge">充值</el-button>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -59,6 +67,9 @@
     import { useRouter } from 'vue-router'
 
     const router = useRouter()
+
+    const showChargeDialog = ref(false)
+    const charge = ref(0)
 
     const user = ref({})
     const updateUser = async() => {
@@ -81,6 +92,30 @@
         } catch (error) {
             ElMessage.error('更新失败')
             console.log(error)
+        }
+    }
+
+    const submitCharge = async() => {
+        if(!charge.value || isNaN(Number(charge.value))) {
+            ElMessage.error('请输入有效数字')
+            return
+        }
+        try {
+            const response = await api.auth.charge({
+                userId: JSON.parse(localStorage.getItem('user')).id, 
+                coin: Number(charge.value),
+            })
+            if(response.data.success) {
+                ElMessage.success('充值成功')
+            } else {
+                ElMessage.error(response.data.message || '充值失败')
+            }
+        } catch(error) {
+            ElMessage.error('充值失败')
+            console.log(error)
+        } finally {
+            showChargeDialog.value = false
+            charge.value = 0
         }
     }
 
@@ -141,5 +176,12 @@
 
     .item-content{
         width: 160px;
+    }
+
+    .charge-dialog-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 50px;
     }
 </style>

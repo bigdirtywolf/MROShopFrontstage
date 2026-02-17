@@ -14,6 +14,7 @@ const api = {
   auth: {
     login: (params) => frontendAPI.get('/auth/login', {params}),
     update: (data) => frontendAPI.put('/auth', data),
+    charge: (data) => frontendAPI.put('/auth/charge', data),
     me: () => frontendAPI.get('/auth/me', {params: {id: JSON.parse(localStorage.getItem('user'))?.id}}),
   },
 
@@ -21,6 +22,7 @@ const api = {
     getCategoryList: () => frontendAPI.get('/product/category'),
     getProducts: (params) => frontendAPI.get('/product', {params}),
     getProductDetails: (id) => frontendAPI.get(`/product/${id}`),
+    buy: (data) => frontendAPI.post('/product/buy', data),
   },
 
   cart: {
@@ -33,6 +35,7 @@ const api = {
       ...data,
       action: 'update',
     }),
+    pay: (data) => frontendAPI.post('/cart/pay', data),
   },
 
   get: (url, config) => request.get(url, config),
