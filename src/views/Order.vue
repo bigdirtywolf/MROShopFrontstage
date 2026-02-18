@@ -24,8 +24,8 @@
                         <div class="product-price">{{ orderItem.quality * Number(orderItem.specDetails?.price) }}</div>
                         <div class="order-status" style="margin: auto;">{{ barItems.find(barItem => barItem.status === orderItem.status).name }}</div>
                         <div class="buttons">
-                            <div v-if="orderItem.status === 'pending'" class="button">取消发货</div>
-                            <div v-if="orderItem.status === 'delivering'" class="button">确认收货</div>
+                            <div v-if="orderItem.status === 'pending'" class="button" @click="changeOrderStatus(orderItem.id, 'canceled')">取消发货</div>
+                            <div v-if="orderItem.status === 'delivering'" class="button" @click="changeOrderStatus(orderItem.id, 'received')">确认收货</div>
                         </div>
                     </div>
                 </div>
@@ -79,6 +79,26 @@ const getOrders = async(status) => {
     } catch(error) {
         ElMessage.error('获取订单列表失败')
         console.log(error)
+    }
+}
+
+const changeOrderStatus = async(id, status) => {
+    try {
+        const response = await api.order.changeOrderStatus(id, {
+            status,
+        })
+        if(response.data.success) {
+            ElMessage.success('更改成功')
+        } else {
+            ElMessage.error('更改失败')
+        }
+    } catch(error) {
+        ElMessage.error('更改失败')
+        console.log(error)
+    } finally {
+        search.value = ''
+        currentBarIndex.value = 0
+        getOrders()
     }
 }
 
@@ -209,5 +229,6 @@ onMounted(() => {
     line-height: 32px;
     padding-left: 12px;
     padding-right: 12px;
+    cursor: pointer;
 }
 </style>
