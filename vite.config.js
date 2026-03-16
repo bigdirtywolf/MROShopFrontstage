@@ -15,11 +15,13 @@ export default defineConfig({
     port: 8000,
     proxy: {
       '/frontend': {
-        target: 'http://192.168.0.117:3000',
+        // target: 'http://192.168.0.117:3000',
+        target: 'http://192.168.197.1:3000',
         changeOrigin: true,
       },
       '/common': {
-        target: 'http://192.168.0.117:3000',
+        // target: 'http://192.168.0.117:3000',
+        target: 'http://192.168.197.1:3000',
         changeOrigin: true,
       },
     },

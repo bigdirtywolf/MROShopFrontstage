@@ -22,15 +22,45 @@
                         <img :src="getImageUrl(orderItem.productDetails?.main_image)" alt="" class="product-image">
                         <div class="product-name">{{ orderItem.productDetails?.name }}</div>
                         <div class="product-price">{{ orderItem.quality * Number(orderItem.specDetails?.price) }}</div>
-                        <div class="order-status" style="margin: auto;">{{ barItems.find(barItem => barItem.status === orderItem.status).name }}</div>
+                        <div class="order-status" style="margin: auto;">{{ getOrderItemType(orderItem.status) }}</div>
                         <div class="buttons">
                             <div v-if="orderItem.status === 'pending'" class="button" @click="changeOrderStatus(orderItem.id, 'canceled')">取消发货</div>
                             <div v-if="orderItem.status === 'delivering'" class="button" @click="changeOrderStatus(orderItem.id, 'received')">确认收货</div>
+                            <div class="button" @click="getOrderItemDetails(orderItem.id)">查看订单详情</div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <el-dialog v-model="showOrderItemDialog" title="订单详情" width="350">
+            <div class="order-item-container">
+                <div class="order-item-detail">
+                    <div class="title">商品名称：</div>
+                    <div class="value">{{ orderItemDetails.productName }}</div>
+                </div>
+                <div class="order-item-detail">
+                    <div class="title">购买数量：</div>
+                    <div class="value">{{ orderItemDetails.quality }}</div>
+                </div>
+                <div class="order-item-detail">
+                    <div class="title">商品规格：</div>
+                    <div class="spec-container">
+                        <div v-for="item in orderItemDetails.productSpec" :key="item.id">
+                            {{ item.specificationName }}：{{ item.name }}
+                        </div>
+                    </div>
+                </div>
+                <div class="order-item-detail">
+                    <div class="title">快递公司：</div>
+                    <div class="value">{{ orderItemDetails.deliver_company || '暂无快递公司' }}</div>
+                </div>
+                <div class="order-item-detail">
+                    <div class="title">快递单号：</div>
+                    <div class="value">{{ orderItemDetails.deliver_code || '暂无快递单号' }}</div>
+                </div>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -45,23 +75,33 @@ const barItems = ref([{
     name: '所有订单',
     status: null,
 }, {
-    name: '待发货',
+    name: '待完成',
     status: 'pending',
-}, {
-    name: '待收货',
-    status: 'delivering',
-}, {
-    name: '已完成',
-    status: 'received',
 }, {
     name: '已取消',
     status: 'canceled',
+}, {
+    name: '已完成',
+    status: 'finished',
 }])
+
+const getOrderItemType = (text) => {
+    const type = {
+        'pending': '待发货',
+        'delivering': '已发货',
+        'received': '已完成',
+        'canceled': '已取消',
+    }
+    return type[text] || text
+}
 const currentBarIndex = ref(0)
 
 const search = ref('')
 
 const orderList = ref([])
+
+const showOrderItemDialog = ref(false)
+const orderItemDetails = ref({})
 
 const getOrders = async(status) => {
     try {
@@ -99,6 +139,21 @@ const changeOrderStatus = async(id, status) => {
         search.value = ''
         currentBarIndex.value = 0
         getOrders()
+    }
+}
+
+const getOrderItemDetails = async(id) => {
+    try {
+        const response = await api.order.getOrderItemDetails(id)
+        if(response.data.success) {
+            orderItemDetails.value = response.data.data
+            showOrderItemDialog.value = true
+        } else {
+            ElMessage.error(response.data.message || '获取订单详情失败')
+        }
+    } catch(error) {
+        ElMessage.error('取订单详情失败')
+        console.log(error)
     }
 }
 
@@ -218,6 +273,7 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 10px;
 }
 
 .button {
@@ -230,5 +286,24 @@ onMounted(() => {
     padding-left: 12px;
     padding-right: 12px;
     cursor: pointer;
+}
+
+.order-item-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.order-item-detail {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.spec-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 </style>

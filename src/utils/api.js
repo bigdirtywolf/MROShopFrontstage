@@ -41,6 +41,7 @@ const api = {
   order: {
     getOrders: (params) => frontendAPI.get('/order', {params}),
     changeOrderStatus: (id, data) => frontendAPI.put(`/order/${id}`, data),
+    getOrderItemDetails: (id) => frontendAPI.get(`/order/item/${id}`),
   },
 
   get: (url, config) => request.get(url, config),
