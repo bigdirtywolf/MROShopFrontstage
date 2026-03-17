@@ -47,7 +47,7 @@
     }
 
     const logout = () => {
-        localStorage.removeItem('user')
+        localStorage.clear()
         ElMessage.success('退出登录成功')
         router.push('/login')
     }

@@ -49,6 +49,7 @@ const createRequest = (baseUrl) => {
 }
 
 const frontendAPI = createRequest('/frontend')
+const commonAPI = createRequest('/common')
 
 const api = {
   auth: {
@@ -56,6 +57,15 @@ const api = {
     update: (data) => frontendAPI.put('/auth', data),
     charge: (data) => frontendAPI.put('/auth/charge', data),
     me: () => frontendAPI.get('/auth/me', {params: {id: JSON.parse(localStorage.getItem('user'))?.id}}),
+  },
+
+  address: {
+    getRegionList: () => commonAPI.get('/address'),
+    getAddressList: () => frontendAPI.get('/address'),
+    addAddress: (data) => frontendAPI.post('/address', data),
+    defaultAddress: (id, data) => frontendAPI.put(`/address/default/${id}`, data),
+    deleteAddress: (id) => frontendAPI.delete(`/address/${id}`),
+    updateAddress: (data) => frontendAPI.put('/address', data),
   },
 
   product: {
