@@ -1,10 +1,50 @@
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import router from '../router'
 
 const createRequest = (baseUrl) => {
   const request = axios.create({
     baseURL: baseUrl,
     timeout: 10000,
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    }
   })
+
+  request.interceptors.request.use(
+    (config) => {
+      const token = localStorage.getItem('token')
+      if (token) {
+        config.headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      return config
+    },
+    (error) => {
+      console.log(error)
+      return Promise.reject(error);
+    }
+  )
+
+  request.interceptors.response.use(
+    (response) => {
+      return response;
+    },
+    (error) => {
+      switch(error.response.status) {
+        case 401:
+          ElMessage.error('登录过期，请重新登录')
+          localStorage.clear()
+          router.push('/login')
+        break;
+      }
+
+      console.log(error)
+      return Promise.reject(error);
+    }
+  )
+
   return request
 }
 

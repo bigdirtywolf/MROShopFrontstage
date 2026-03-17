@@ -84,6 +84,7 @@
 
             if(response.data.success) {
                 localStorage.setItem('user', JSON.stringify(response.data.data))
+                localStorage.setItem('token', JSON.stringify(response.data.token))
                 ElMessage.success('登录成功')
                 router.push('/')
             } else {
