@@ -10,6 +10,14 @@ const routes = [
     },
   },
   {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/Register.vue'),
+    meta: {
+      title: '注册',
+    },
+  },
+  {
     path: '/',
     name: 'Layout',
     component: () => import('@/components/Layout.vue'),
@@ -74,9 +82,14 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
+  const whiteList = [
+    '/register',
+    '/login',
+    '/'
+  ]
 
   const isAuthenticated = JSON.parse(localStorage.getItem('user'))?.user_type === 'user'
-  const requiresAuth = to.path !== '/login' && to.path !== '/'
+  const requiresAuth = !whiteList.some(item => to.path === item || to.path.startsWith(item + '/'))
 
   if(!isAuthenticated && requiresAuth) {
     next('/login')

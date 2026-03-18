@@ -24,9 +24,9 @@
                 <el-form-item prop="phone">
                     <el-input
                         v-model="loginForm.phone"
-                        placeholder="账号"
+                        placeholder="手机号"
                         size="large"
-                        prefix-icon="User"
+                        prefix-icon="Iphone"
                         clearable
                     />
                 </el-form-item>
@@ -50,6 +50,7 @@
                 >
                     登录
                 </el-button>
+                <div class="register-link" @click="$router.push('/register')">没有账号？立即注册</div>
             </el-form>
         </div>
     </div>
@@ -70,7 +71,7 @@
     const formRef = ref(null)
     const formRules = {
         phone: [
-            { required: true, message: '请输入账号', trigger: ['blur', 'change'] }
+            { required: true, message: '请输入手机号', trigger: ['blur', 'change'] }
         ],
         password: [
             { required: true, message: '请输入密码', trigger: ['blur', 'change'] }
@@ -241,5 +242,14 @@
 
     .login-form :deep(.el-input__wrapper.is-focus) {
         box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+    }
+
+    .register-link {
+        position: absolute;
+        transform: translateX(-50%);
+        left: 50%;
+        color: #999fdd;
+        font-size: 12px;
+        cursor: pointer;
     }
 </style>

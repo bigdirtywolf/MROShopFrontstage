@@ -57,6 +57,7 @@ const api = {
     update: (data) => frontendAPI.put('/auth', data),
     charge: (data) => frontendAPI.put('/auth/charge', data),
     me: () => frontendAPI.get('/auth/me', {params: {id: JSON.parse(localStorage.getItem('user'))?.id}}),
+    register: (data) => frontendAPI.post('/auth/register', data),
   },
 
   address: {
