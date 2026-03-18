@@ -87,7 +87,7 @@ const previewVisible = ref(false)
 // 上传配置
 const uploadUrl = '/common/upload/image'
 const uploadHeaders = computed(() => {
-  const token = localStorage.getItem('admin_token')
+  const token = localStorage.getItem('token')
   return token ? { Authorization: `Bearer ${token}` } : {}
 })
 const uploadData = { type: 'product' }

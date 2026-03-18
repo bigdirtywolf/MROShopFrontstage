@@ -96,6 +96,7 @@
 
                         <div class="address-right">
                             <div class="address-default">
+                                <div v-if="!item.is_default">设为默认：</div>
                                 <el-checkbox v-if="!item.is_default" @change="(value) => changeDefaultAddress(item.id, value)"></el-checkbox>
                                 <el-tag v-else>默认</el-tag>
                             </div>
@@ -136,7 +137,7 @@
                         <el-input placeholder="请填写联系人" v-model="editAddressDetails.phone"></el-input>
                     </div>
                 </div>
-                <el-button @click="submitEdit">更新</el-button>
+                <el-button @click="submitEdit" type="primary">更新</el-button>
             </div>
         </el-drawer>
     </div>
@@ -466,6 +467,12 @@
         flex-direction: row;
         align-items: center;
         gap: 25px;
+    }
+
+    .address-default {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
     }
 
     .address-drawer-container {

@@ -91,9 +91,21 @@
             
             <div class="buttons">
                 <div class="button-left" @click="addCart"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
-                <div class="button-right" @click="buy">立即购买</div>
+                <div class="button-right" @click="showAddressDialog = true">立即购买</div>
             </div>
         </div>
+
+        <el-dialog title="选择地址" v-model="showAddressDialog">
+            <div class="address-container">
+                <el-select v-model="selectedAddress" clearable filterable>
+                    <el-option v-for="item in addressList" :key="item.id"
+                        :label="item.provinceName + item.cityName + item.districtName + item.details + '（' + item.receiver + '：' + item.phone + '）'"
+                        :value="item.id"
+                    ></el-option>
+                </el-select>
+                <el-button @click="buy">确认购买</el-button>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -132,6 +144,10 @@ const selectedSpec = ref([])
 const selectedCombinationId = ref()
 
 const quality = ref(0)
+
+const showAddressDialog = ref(false)
+const addressList = ref([])
+const selectedAddress = ref()
 
 const onSwiperInit = (swiper) => {
     swiperInstance.value = swiper
@@ -297,7 +313,29 @@ const addCart = async() => {
     }
 }
 
+const getAddressList = async() => {
+    try {
+        const response = await api.address.getAddressList()
+        if(response.data.success) {
+            addressList.value = response.data.data
+            if(addressList.value.length) {
+                selectedAddress.value = addressList.value.find(item => item.is_default) ? addressList.value.find(item => item.is_default).id : addressList.value[0]
+            }
+        } else {
+            ElMessage.error(response.data.message || '获取用户地址列表失败')
+        }
+    } catch(error) {
+        ElMessage.error('获取用户地址列表失败')
+        console.log(error)
+    }
+}
+
 const buy = async() => {
+    if(!selectedAddress.value) {
+        ElMessage.warning('请选择收货地址')
+        return
+    }
+
     try {
         const response = await api.product.buy({
             userId: JSON.parse(localStorage.getItem('user')).id,
@@ -305,6 +343,7 @@ const buy = async() => {
             specCombination: selectedCombinationId.value,
             quality: quality.value,
             total: currentPrice.value * quality.value,
+            address: selectedAddress.value,
         })
 
         if(response.data.success) {
@@ -322,6 +361,7 @@ const buy = async() => {
 
 onMounted(() => {
     getProductDetails()
+    getAddressList()
 })
 
 onBeforeRouteUpdate((to, from) => {
@@ -642,5 +682,12 @@ onBeforeRouteUpdate((to, from) => {
     cursor: pointer;
     font-size: 16px;
     font-weight: bold;
+}
+
+.address-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
 }
 </style>

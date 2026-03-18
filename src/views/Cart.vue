@@ -20,7 +20,16 @@
                                 <el-checkbox :value="item.id"></el-checkbox>
                                 <img :src="getImageUrl(item.productDetail?.main_image)" alt="" class="product-image">
                             </div>
-                            <div class="product-name">{{ item.productDetail?.name }}</div>
+                            <div class="product-name-container">
+                                <div class="product-name">
+                                    {{ item.productDetail?.name }}
+                                </div>
+                                <div class="product-spec">
+                                    <div v-for="specItem in item.specDetail.specificationValue">
+                                        {{ specItem.specificationName + '：' + specItem.specificationValueName }}
+                                    </div>
+                                </div>
+                            </div>
                             <div class="product-details">
                                 <div>材质：{{ item.productDetail?.material }}</div>
                                 <div>认证信息：{{ item.productDetail?.certification }}</div>
@@ -49,7 +58,7 @@
                         <div class="pay-text-right">{{ total }}</div>
                     </div>
 
-                    <div class="pay-button" @click="pay">结算</div>
+                    <div class="pay-button" @click="openAddressDialog">结算</div>
                 </div>
             </div>
         </div>
@@ -59,6 +68,18 @@
             <div class="empty-tip">您的购物车空空如也，去首页逛逛吧</div>
             <div class="link-button" @click="$router.push('/product')">去逛逛</div>
         </div>
+
+        <el-dialog title="选择地址" v-model="showAddressDialog">
+            <div class="address-container">
+                <el-select v-model="selectedAddress" clearable filterable>
+                    <el-option v-for="item in addressList" :key="item.id"
+                        :label="item.provinceName + item.cityName + item.districtName + item.details + '（' + item.receiver + '：' + item.phone + '）'"
+                        :value="item.id"
+                    ></el-option>
+                </el-select>
+                <el-button @click="pay">确认购买</el-button>
+            </div>
+        </el-dialog>
     </div>
 </template>
 
@@ -75,6 +96,10 @@ const allSelected = ref(false)
 const search = ref('')
 
 const checkList = ref([])
+
+const showAddressDialog = ref(false)
+const addressList = ref({})
+const selectedAddress = ref()
 
 const total = computed(() => {
     let total = 0
@@ -139,9 +164,18 @@ const getCart =async() => {
     }
 }
 
-const pay = async() => {
+const openAddressDialog = () => {
     if(!checkList.value.length) {
         ElMessage.warning('请选择要结算的商品')
+        return
+    }
+
+    showAddressDialog.value = true
+}
+
+const pay = async() => {
+    if(!selectedAddress.value) {
+        ElMessage.warning('请选择收货地址')
         return
     }
 
@@ -150,10 +184,12 @@ const pay = async() => {
             userId: JSON.parse(localStorage.getItem('user')).id,
             cart: cart.value.filter(item => checkList.value.includes(item.id)),
             total: total.value,
+            address: selectedAddress.value,
         })
 
         if(response.data.success) {
             ElMessage.success('结算成功')
+            showAddressDialog.value = false
         } else {
             ElMessage.error(response.data.message || '结算失败')
         }
@@ -165,6 +201,23 @@ const pay = async() => {
         allSelected.value = false
         checkList.value = []
         search.value = ''
+    }
+}
+
+const getAddressList = async() => {
+    try {
+        const response = await api.address.getAddressList()
+        if(response.data.success) {
+            addressList.value = response.data.data
+            if(addressList.value.length) {
+                selectedAddress.value = addressList.value.find(item => item.is_default) ? addressList.value.find(item => item.is_default).id : addressList.value[0]
+            }
+        } else {
+            ElMessage.error(response.data.message || '获取用户地址列表失败')
+        }
+    } catch(error) {
+        ElMessage.error('获取用户地址列表失败')
+        console.log(error)
     }
 }
 
@@ -180,6 +233,7 @@ watch(() => checkList.value, (newVal) => {
 
 onMounted(() => {
     getCart()
+    getAddressList()
 })
 </script>
 
@@ -277,12 +331,27 @@ onMounted(() => {
     object-fit: contain;
 }
 
-.product-name {
+.product-name-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.product-name,
+.product-spec {
     color: #1f1f1f;
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    margin: auto;
+    line-height: 1.4;
+}
+
+.product-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: #666;
 }
 
 .product-details {
@@ -294,6 +363,8 @@ onMounted(() => {
     word-break: break-all;
     font-family: system-ui;
     margin: auto;
+    margin-left: 15px;
+    font-weight: bold;
 }
 
 .price {
@@ -423,5 +494,12 @@ onMounted(() => {
     margin-top: 12px;
     text-align: center;
     width: 180px;
+}
+
+.address-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
 }
 </style>

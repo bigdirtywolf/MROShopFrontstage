@@ -52,6 +52,10 @@
                     </div>
                 </div>
                 <div class="order-item-detail">
+                    <div class="title">收货信息：</div>
+                    <div class="value">{{ orderItemDetails.provinceName + orderItemDetails.cityName + orderItemDetails.districtName + orderItemDetails.details + '（' + orderItemDetails.receiver + '：' + orderItemDetails.phone + '）' }}</div>
+                </div>
+                <div class="order-item-detail">
                     <div class="title">快递公司：</div>
                     <div class="value">{{ orderItemDetails.deliver_company || '暂无快递公司' }}</div>
                 </div>
@@ -296,14 +300,12 @@ onMounted(() => {
 }
 
 .order-item-detail {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+    display: grid;
+    grid-template-columns: 75px 1fr;
 }
 
 .spec-container {
     display: flex;
     flex-direction: column;
-    align-items: center;
 }
 </style>
