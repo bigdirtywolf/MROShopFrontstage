@@ -1,35 +1,37 @@
 <template>
     <div class="dashboard-container">
-        <div class="dashboard-tags">
-            <div v-for="(item, index) in dashboardTags" :key="index" class="dashboard-tag">
-                <div class="dashboard-circle" :style="{
-                    background: `linear-gradient(135deg, ${item.color[0]}40, ${item.color[1]}40 100%)`,
-                }"></div>
-                <div class="dashboard-icon-container" :style="{
-                    background: `linear-gradient(135deg, ${item.color[0]}, ${item.color[1]} 100%)`,
-                }">
-                    <div class="dashboard-icon">
-                        <component :is="item.icon"/>
-                    </div>
-                </div>
-                <div class="dashboard-details">
-                    <div class="dashboard-details-data">
-                        <div class="dashboard-details-number">
-                            {{ item.number }}
-                        </div>
-                        <div class="dashboard-details-unit">
-                            {{ item.titleUnit }}
+        <el-row :gutter="20" class="charts-row">
+             <el-col :xs="24" :sm="12" :md="8" v-for="(item, index) in dashboardTags" :key="index">
+                <el-card class="dashboard-tag" shadow="hover">
+                    <div class="dashboard-circle" :style="{
+                        background: `linear-gradient(135deg, ${item.color[0]}40, ${item.color[1]}40 100%)`,
+                    }"></div>
+                    <div class="dashboard-icon-container" :style="{
+                        background: `linear-gradient(135deg, ${item.color[0]}, ${item.color[1]} 100%)`,
+                    }">
+                        <div class="dashboard-icon">
+                            <component :is="item.icon"/>
                         </div>
                     </div>
-                    <div class="dashboard-details-title">
-                        {{ item.title }}
+                    <div class="dashboard-details">
+                        <div class="dashboard-details-data">
+                            <div class="dashboard-details-number">
+                                {{ item.number }}
+                            </div>
+                            <div class="dashboard-details-unit">
+                                {{ item.titleUnit }}
+                            </div>
+                        </div>
+                        <div class="dashboard-details-title">
+                            {{ item.title }}
+                        </div>
+                        <div class="dashboard-details-tip">
+                            {{ item.tipText }}：{{ item.tipNumber }}
+                        </div>
                     </div>
-                    <div class="dashboard-details-tip">
-                        {{ item.tipText }}：{{ item.tipNumber }}
-                    </div>
-                </div>
-            </div>
-        </div>
+                </el-card>
+             </el-col>
+        </el-row>
 
         <el-row :gutter="20" class="charts-row">
             <el-col :xs="24" :lg="12">
@@ -504,28 +506,27 @@ onMounted(() => {
     padding: 20px;
 }
 
-.dashboard-tags {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    align-items: center;
-    margin-top: 40px;
-}
-
 .dashboard-tag {
     position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
     margin: auto;
-    width: 80%;
-    gap: 15px;
     background-color: white;
     box-shadow: 0 4px 20px #00000014;
-    padding: 10px 25px;
+    padding: 5px 20px;
     border-radius: 15px;
     cursor: pointer;
     transition: all 0.3s ease;
     overflow: hidden;
+}
+
+.dashboard-tag :deep(.el-card__body) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    gap: 15px;
 }
 
 .dashboard-tag:hover {
