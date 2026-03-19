@@ -10,7 +10,7 @@
             <Search v-model="search" @search="getOrders" @change="getOrders" />
         </div>
 
-        <div class="orders">
+        <div class="orders" v-if="orderList.length">
             <div class="order" v-for="item in orderList" :key="item.id">
                 <div class="order-top">
                     <div class="order-time">{{ (new Date(item.create_time)).toLocaleString() }}</div>
@@ -31,6 +31,12 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div v-else class="no-order" @click="$router.push('/product')">
+            <el-icon size="150" color="#ff5000"><DocumentDelete /></el-icon>
+            <div class="empty-tip">您的订单空空如也，去商城逛逛吧</div>
+            <div class="link-button" @click="$router.push('/product')">去逛逛</div>
         </div>
 
         <el-dialog v-model="showOrderItemDialog" title="订单详情" width="350">
@@ -171,6 +177,7 @@ onMounted(() => {
     display: flex;
     flex-direction: column;
     padding: 20px;
+    height: calc(100vh - 40px)
 }
 
 .header {
@@ -290,6 +297,35 @@ onMounted(() => {
     padding-left: 12px;
     padding-right: 12px;
     cursor: pointer;
+}
+
+.no-order {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
+.empty-tip {
+    font-family: system-ui;
+    color: #50607a;
+    font-size: 12px;
+    line-height: 36px;
+}
+
+.link-button {
+    background: #ff5000;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    height: 48px;
+    line-height: 48px;
+    margin-top: 12px;
+    text-align: center;
+    width: 180px;
 }
 
 .order-item-container {

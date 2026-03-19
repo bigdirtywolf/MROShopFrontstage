@@ -60,6 +60,12 @@ const api = {
     register: (data) => frontendAPI.post('/auth/register', data),
   },
 
+  dashboard: {
+    getDashboardTagsData: () => frontendAPI.get('/dashboard/tags'),
+    getOrderData: () => frontendAPI.get('/dashboard/order'),
+    getSpendData: (params) => frontendAPI.get('/dashboard/spend', {params}),
+  },
+
   address: {
     getRegionList: () => commonAPI.get('/address'),
     getAddressList: () => frontendAPI.get('/address'),

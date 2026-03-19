@@ -65,7 +65,7 @@
 
         <div v-else class="empty-cart">
             <el-icon size="150" color="#ff5000"><ShoppingCart /></el-icon>
-            <div class="empty-tip">您的购物车空空如也，去首页逛逛吧</div>
+            <div class="empty-tip">您的购物车空空如也，去商城逛逛吧</div>
             <div class="link-button" @click="$router.push('/product')">去逛逛</div>
         </div>
 

@@ -23,9 +23,6 @@
     const router = useRouter()
 
     const routeItems = [{
-        name: '测试',
-        path: '/testpage'
-    }, {
         name: '仪表盘',
         path: '/dashboard'
     }, {

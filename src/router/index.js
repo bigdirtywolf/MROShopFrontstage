@@ -23,13 +23,6 @@ const routes = [
     component: () => import('@/components/Layout.vue'),
     redirect: '/dashboard',
     children: [{
-      path: '/testpage',
-      name: 'TestPage',
-      component: () => import('@/views/TestPage.vue'),
-      meta: {
-        title: '测试',
-      },
-    }, {
       path: '/dashboard',
       name: 'Dashboard',
       component: () => import('@/views/Dashboard.vue'),
