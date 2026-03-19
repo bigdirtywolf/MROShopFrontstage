@@ -503,7 +503,7 @@ onMounted(() => {
 .dashboard-container {
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding: 0 20px;
 }
 
 .dashboard-tag {
