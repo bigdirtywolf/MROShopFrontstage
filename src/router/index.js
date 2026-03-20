@@ -27,7 +27,7 @@ const routes = [
       name: 'Dashboard',
       component: () => import('@/views/Dashboard.vue'),
       meta: {
-        title: '仪表盘'
+        title: '主页'
       }
     }, {
       path: '/product',

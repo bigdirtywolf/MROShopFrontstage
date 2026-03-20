@@ -23,7 +23,7 @@
     const router = useRouter()
 
     const routeItems = [{
-        name: '仪表盘',
+        name: '主页',
         path: '/dashboard'
     }, {
         name: '商城',

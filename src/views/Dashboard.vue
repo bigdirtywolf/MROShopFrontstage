@@ -10,7 +10,7 @@
                         background: `linear-gradient(135deg, ${item.color[0]}, ${item.color[1]} 100%)`,
                     }">
                         <div class="dashboard-icon">
-                            <component :is="item.icon"/>
+                            <component :is="item.icon" color="white" />
                         </div>
                     </div>
                     <div class="dashboard-details">
@@ -67,7 +67,7 @@
                     </div>
                 </el-card>
             </el-col>
-        </el-row>
+        </el-row>        
     </div>
 </template>
 
@@ -383,6 +383,7 @@ const spendOption = computed(() => ({
         }
     ]
 }))
+
 const getSpendData = async () => {
     spendLoading.value = true
     try {
@@ -452,6 +453,7 @@ const orderStatusOption = computed(() => ({
         }
     ]
 }))
+
 const getOrderChart = async() => {
     orderStatusLoading.value = true
     try {
@@ -514,7 +516,7 @@ onMounted(() => {
     margin: auto;
     background-color: white;
     box-shadow: 0 4px 20px #00000014;
-    padding: 5px 20px;
+    padding: 0 20px;
     border-radius: 15px;
     cursor: pointer;
     transition: all 0.3s ease;
