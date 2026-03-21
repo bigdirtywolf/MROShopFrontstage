@@ -60,7 +60,7 @@
     .layout {
         width: 150px;
         height: 100%;
-        background: #99ccdd;
+        background: #999fdd;
         display: flex;
         flex-direction: column;
     }
@@ -90,17 +90,20 @@
     }
 
     .active {
-        background: #667eea;
+        background: #a166ea;
     }
 
     .bottom {
-        color: #667eea;
+        color: white;
         font-weight: bold;
         text-align: center;
         margin: 0 auto;
         margin-top: auto;
         margin-bottom: 20px;
         cursor: pointer;
+        padding: 5px 10px;
+        border: #a166ea80 solid 2px;
+        border-radius: 10px;
     }
 
     .view {

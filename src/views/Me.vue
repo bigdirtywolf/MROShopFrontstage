@@ -242,7 +242,6 @@
         }
         try {
             const response = await api.auth.charge({
-                userId: JSON.parse(localStorage.getItem('user')).id, 
                 coin: Number(charge.value),
             })
             if(response.data.success) {

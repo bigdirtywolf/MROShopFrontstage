@@ -121,7 +121,7 @@ const changeAllSelected = (value) => {
 
 const deleteCart = async(type, deleteId) => {
     try {
-        const response = await api.cart.updateCart(JSON.parse(localStorage.getItem('user')).id, {
+        const response = await api.cart.updateCart({
             cart: cart.value.filter(item => {
                 if(type === 'multi') {
                     return !checkList.value.includes(item.id)
@@ -150,7 +150,7 @@ const deleteCart = async(type, deleteId) => {
 
 const getCart =async() => {
     try {
-        const response = await api.cart.getCart(JSON.parse(localStorage.getItem('user')).id, {
+        const response = await api.cart.getCart({
             search: search.value,
         })
         if(response.data.success) {
@@ -181,7 +181,6 @@ const pay = async() => {
 
     try {
         const response = await api.cart.pay({
-            userId: JSON.parse(localStorage.getItem('user')).id,
             cart: cart.value.filter(item => checkList.value.includes(item.id)),
             total: total.value,
             address: selectedAddress.value,

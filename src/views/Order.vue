@@ -116,7 +116,6 @@ const orderItemDetails = ref({})
 const getOrders = async(status) => {
     try {
         const response = await api.order.getOrders({
-            userId: JSON.parse(localStorage.getItem('user')).id,
             search: search.value,
             status: barItems.value[currentBarIndex.value].status,
         })

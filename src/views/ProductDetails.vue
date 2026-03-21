@@ -86,13 +86,27 @@
 
             <div class="quality-container">
                 <div class="right-title">数量</div>
-                <el-input-number v-model="quality" :min="product.min_order_quantity || 1" :max="productSpec.combinations?.find(item => item.id === selectedCombinationId)?.stock || 1"></el-input-number>
+                <template v-if="productSpec.combinations?.length && selectedCombinationId">
+                    <div class="right-title" v-if="(product.min_order_quantity || 1) > currentStock">
+                        该商品库存不足，暂不支持购买
+                    </div>
+                    <el-input-number v-else v-model="quality" :min="product.min_order_quantity || 1" :max="currentStock"></el-input-number>
+                </template>
+                <div class="right-title" v-else>加载中...</div>
             </div>
+
+            <template v-if="productSpec.combinations?.length && selectedCombinationId">
+                <div class="disabled-button" v-if="(product.min_order_quantity || 1) > currentStock">
+                    库存不足
+                </div>
+
+                <div class="buttons" v-else>
+                    <div class="button-left" @click="addCart"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
+                    <div class="button-right" @click="showAddressDialog = true">立即购买</div>
+                </div>
+            </template>
+            <div class="right-title" v-else>加载中...</div>
             
-            <div class="buttons">
-                <div class="button-left" @click="addCart"><el-icon size="35" style="margin: auto;"><ShoppingCart /></el-icon></div>
-                <div class="button-right" @click="showAddressDialog = true">立即购买</div>
-            </div>
         </div>
 
         <el-dialog title="选择地址" v-model="showAddressDialog">
@@ -149,6 +163,13 @@ const showAddressDialog = ref(false)
 const addressList = ref([])
 const selectedAddress = ref()
 
+const currentStock = computed(() => {
+    const combination = productSpec.value.combinations?.find(
+        item => item.id === selectedCombinationId.value
+    )
+    return combination?.stock || 0
+})
+
 const onSwiperInit = (swiper) => {
     swiperInstance.value = swiper
 }
@@ -165,15 +186,31 @@ const getProductDetails = async() => {
         if(response.data.success) {
             product.value = response.data.data.product
             productSpec.value = response.data.data.spec
+
             for(const item of productSpec.value.combinations) {
-                item.spec_combination = item.spec_combination.replace('[','').replace(']','').split(',').map(item => Number(item))
+                item.spec_combination = item.spec_combination
+                    .replace('[','')
+                    .replace(']','')
+                    .split(',')
+                    .map(item => Number(item))
             }
+            
             if (productSpec.value.combinations.length > 0) {
-                selectedCombinationId.value = productSpec.value.combinations[0].id
-                selectedSpec.value = [...productSpec.value.combinations[0].spec_combination]
+                const availableCombination = productSpec.value.combinations.find(
+                    combination => combination.stock > 0
+                );
+                
+                if (availableCombination) {
+                    selectedCombinationId.value = availableCombination.id
+                    selectedSpec.value = [...availableCombination.spec_combination]
+                } else {
+                    selectedCombinationId.value = productSpec.value.combinations[0].id
+                    selectedSpec.value = [...productSpec.value.combinations[0].spec_combination]
+                    ElMessage.warning('所有规格组合均无库存')
+                }
             }
 
-            quality.value = product.value.min_order_quantity
+            quality.value = product.value.min_order_quantity || 1
 
             getProductByCategory()
             getProductByCreater()
@@ -296,7 +333,7 @@ const selectSpecValue = (specId, specValueId) => {
 
 const addCart = async() => {
     try {
-        const response = await api.cart.addCart(JSON.parse(localStorage.getItem('user')).id, {
+        const response = await api.cart.addCart({
             productId: productId.value,
             specCombination: selectedCombinationId.value,
             quality: quality.value,
@@ -338,7 +375,6 @@ const buy = async() => {
 
     try {
         const response = await api.product.buy({
-            userId: JSON.parse(localStorage.getItem('user')).id,
             productId: productId.value,
             specCombination: selectedCombinationId.value,
             quality: quality.value,
@@ -650,6 +686,20 @@ onBeforeRouteUpdate((to, from) => {
     font-size: 14px;
     font-weight: 500;
     color: rgba(9, 9, 10, .48);
+}
+
+.disabled-button {
+    width: 50%;
+    margin: 0 auto;
+    margin-top: auto;
+    height: 50px;
+    text-align: center;
+    background-color: grey;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 50px;
+    cursor: not-allowed;
 }
 
 .buttons {

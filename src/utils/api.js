@@ -83,12 +83,12 @@ const api = {
   },
 
   cart: {
-    getCart: (userId, params) => frontendAPI.get(`/cart/${userId}`, {params}),
-    addCart: (userId, data) => frontendAPI.post(`/cart/${userId}`, {
+    getCart: (params) => frontendAPI.get(`/cart`, {params}),
+    addCart: (data) => frontendAPI.post('/cart', {
       ...data,
       action: 'add',
     }),
-    updateCart: (userId, data) => frontendAPI.post(`/cart/${userId}`, {
+    updateCart: (data) => frontendAPI.post('/cart', {
       ...data,
       action: 'update',
     }),
